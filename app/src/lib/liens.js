@@ -64,12 +64,14 @@ export function constellationNode(from) { const h = constellation(from); if (!h)
 // Pied de page commun (court) : liens directs vers les 2 autres applis, sur chaque page.
 export function piedApps(from = parseHash().path) {
   const others = Object.keys(D.applis).filter((k) => k !== APP); if (!others.length) return '';
-  return '<nav class="lk-pied" aria-label="' + esc(D.pied?.titre || 'Les 3 applis') + '"><p class="lk-pied-h">' + esc(D.pied?.titre || 'Les 3 applis') + '</p><ul>' + others.map((k) => '<li><a href="' + esc(urlTo(k, '', from)) + '" data-lk-pied="' + k + '"><span class="lk-ico lk-' + k + '">' + APP_ICON[k](18) + '</span><span>' + esc(D.applis[k].court) + '</span></a></li>').join('') + '</ul></nav>';
+  return '<nav class="lk-pied" aria-label="' + esc(D.pied?.titre || 'Les 3 applis') + '"><p class="lk-pied-h">' + esc(D.pied?.titre || 'Les 3 applis') + '</p><ul>' + others.map((k) => '<li><a href="' + esc(urlTo(k, '', from)) + '" data-lk-pied="' + k + '" data-lk-to="' + k + '"><span class="lk-ico lk-' + k + '">' + APP_ICON[k](18) + '</span><span>' + esc(D.applis[k].court) + '</span></a></li>').join('') + '</ul></nav>';
 }
 export function piedNode(from) { const h = piedApps(from); if (!h) return null; const t = document.createElement('template'); t.innerHTML = h; return t.content.firstElementChild; }
 
 // ---- Tiroir du bas des liens
 let sheet, body, opener = null;
+// Avis « hors ligne » sous le bouton « Ouvrir dans … » (caché tant qu’il n’est pas utile).
+const OFF = '<p class="lk-off" role="status" hidden></p>';
 function detailHTML(l, from, back) {
   const [h, t] = sideOf(l, from) || (l.a.app === APP ? ['a', 'b'] : ['b', 'a']), T = l[t], ap = D.applis[T.app];
   return (back ? '<button type="button" class="lk-back" data-lk-app="' + back + '" data-lk-from="' + esc(from) + '">' + SVG(I.back, 18) + '<span>' + esc('Tous les liens') + '</span></button>' : '')
@@ -78,16 +80,17 @@ function detailHTML(l, from, back) {
     + '<h3 class="lk-h3">' + esc('Pourquoi ce lien ?') + '</h3><p class="lk-why">' + esc(l.raison) + '</p>'
     + (l.prudence ? '<p class="lk-care">' + SVG(I.info, 18) + '<span>' + esc(l.prudence) + '</span></p>' : '')
     + '<h3 class="lk-h3">' + esc(l.sources.length > 1 ? 'Sources' : 'Source') + '</h3><ul class="lk-src">' + l.sources.map((s) => '<li>' + SVG(I.book, 16) + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.t) + '</a>' : '<span>' + esc(s.t) + '</span>') + '</li>').join('') + '</ul>'
-    + '<a class="lk-go" href="' + esc(urlTo(T.app, T.cible, from)) + '">' + APP_ICON[T.app](20) + '<span>' + esc('Ouvrir dans ' + ap.court) + '</span>' + SVG(I.go, 20) + '</a>';
+    + '<a class="lk-go" data-lk-to="' + T.app + '" href="' + esc(urlTo(T.app, T.cible, from)) + '">' + APP_ICON[T.app](20) + '<span>' + esc('Ouvrir dans ' + ap.court) + '</span>' + SVG(I.go, 20) + '</a>' + OFF;
 }
 function listHTML(k, from) {
   const ls = D.liens.filter((l) => (l.a.app === APP && l.b.app === k) || (l.b.app === APP && l.a.app === k));
   return '<p class="lk-eyebrow"><span class="lk-ico lk-' + k + '">' + APP_ICON[k](20) + '</span>' + esc(D.pied?.titre || 'Les 3 applis') + '</p><h2 id="lk-t" class="lk-title">' + esc('Liens avec ' + D.applis[k].nom) + '</h2>'
     + '<ul class="lk-list">' + ls.map((l) => { const mine = l.a.app === APP ? 'a' : 'b', t = mine === 'a' ? 'b' : 'a'; return '<li><button type="button" class="lk-chip" data-lk="' + l.id + '" data-lk-list="' + k + '" data-lk-from="' + esc(l[mine].cible) + '"><span class="lk-ico lk-' + k + '">' + APP_ICON[k](22) + '</span><span class="lk-txt"><span class="lk-app">' + esc(l[mine].court) + '</span><span class="lk-t">' + esc('→ ' + l[t].court) + '</span></span><span class="lk-badge lk-' + l.etiquette + '">' + esc(D.etiquettes[l.etiquette]) + '</span></button></li>'; }).join('') + '</ul>'
-    + '<a class="lk-go" href="' + esc(urlTo(k, '', from)) + '">' + APP_ICON[k](20) + '<span>' + esc('Ouvrir ' + D.applis[k].nom) + '</span>' + SVG(I.go, 20) + '</a>';
+    + '<a class="lk-go" data-lk-to="' + k + '" href="' + esc(urlTo(k, '', from)) + '">' + APP_ICON[k](20) + '<span>' + esc('Ouvrir ' + D.applis[k].nom) + '</span>' + SVG(I.go, 20) + '</a>' + OFF;
 }
 function show(html) {
   body.innerHTML = html; body.scrollTop = 0;
+  const slot = document.querySelector(SLOT); if (slot) slot.style.visibility = body.querySelector('.lk-retour-in') ? 'hidden' : '';
   if (!sheet.open) { opener = document.activeElement; sheet.classList.remove('lk-leaving'); sheet.style.transform = ''; sheet.showModal(); buzz(); }
   else if (!reduced()) body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
   sheet.querySelector('.lk-close').focus({ preventScroll: true });
@@ -146,10 +149,26 @@ export function noteRetour() {
   renderRetour();
 }
 // Mise en évidence d'un élément atteint par lien profond.
+const topOf = () => { let b = 0; for (const h of document.querySelectorAll('header, .bar, ' + (SLOT || '#lk-retour-slot'))) { const cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') { const r = h.getBoundingClientRect(); if (r.top <= 1 && r.bottom > b) b = r.bottom; } } return Math.min(b, innerHeight * 0.65); };
+let settle = 0;
+function keepInView(el) {
+  clearInterval(settle); let n = 0, user = false;
+  const stop = () => { user = true; };
+  addEventListener('wheel', stop, { once: true, passive: true }); addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('keydown', stop, { once: true });
+  settle = setInterval(() => {
+    if (user || !el.isConnected || ++n > 12) { clearInterval(settle); return; }
+    const r = el.getBoundingClientRect(), t = topOf();
+    const want = r.height > innerHeight - t - 24 ? t + 12 : Math.max(t + 12, (innerHeight + t - r.height) / 2);
+    if (r.top < t || r.top > innerHeight - Math.min(r.height, 80) - 16) scrollBy({ top: r.top - want, behavior: 'auto' });
+  }, 160);
+}
 export function highlight(el) {
   if (!el) return false;
-  const tall = el.getBoundingClientRect().height > innerHeight * 0.55;
-  el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: reduced() ? 'auto' : 'smooth' });
+  const t = topOf(), r0 = el.getBoundingClientRect();
+  const tall = r0.height > (innerHeight - t) * 0.7;
+  const want = tall ? t + 12 : Math.max(t + 12, (innerHeight + t - r0.height) / 2);
+  scrollBy({ top: r0.top - want, behavior: reduced() ? 'auto' : 'smooth' });
+  setTimeout(() => keepInView(el), reduced() ? 0 : 450);
   el.classList.remove('lk-hl'); void el.offsetWidth; el.classList.add('lk-hl');
   setTimeout(() => el.classList.remove('lk-hl'), 2400);
   return true;
@@ -160,6 +179,33 @@ export function arrive() {
   if (params.get('lk') !== 'retour') return false;
   const el = [...document.querySelectorAll('.lk-sec[data-lk-ancre]')].find((e) => e.dataset.lkAncre === path && e.getClientRects().length);
   return highlight(el);
+}
+
+// ---- Hors ligne : ne jamais envoyer vers une appli jamais ouverte (sinon page d’erreur du navigateur).
+// Les 3 applis sont sur le même site : les caches des autres applis sont visibles d’ici (caches.match).
+async function cachedApp(app) {
+  if (!('caches' in window)) return false;
+  try { const p = new URL(baseOf(app), location.href).pathname; return !!(await caches.match(p, { ignoreSearch: true }) || await caches.match(p + 'index.html', { ignoreSearch: true })); } catch { return false; }
+}
+// En ligne mais sans réseau réel (wifi sans Internet) : petite vérification avant de partir.
+async function reachable(href) {
+  if (navigator.onLine === false) return false;
+  try { await fetch(href.split('#')[0], { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout?.(3000) }); return true; } catch { return false; }
+}
+function offNotice(a, app) {
+  const msg = 'Hors ligne : ouvre ' + D.applis[app].court + ' une fois avec Internet pour l’avoir aussi hors ligne. Ce lien marchera ensuite sans réseau.';
+  const box = a.closest('.lk-body') && a.parentElement.querySelector('.lk-off');
+  if (box) { box.innerHTML = SVG(I.info, 18) + '<span>' + esc(msg) + '</span>'; box.hidden = false; buzz(); return; }
+  show('<p class="lk-eyebrow"><span class="lk-ico lk-' + app + '">' + APP_ICON[app](20) + '</span>' + esc(D.applis[app].nom) + '</p><h2 id="lk-t" class="lk-title">' + esc('Pas de connexion') + '</h2><p class="lk-off">' + SVG(I.info, 18) + '<span>' + esc(msg) + '</span></p>');
+}
+let going = false;
+function offlineGuard(e) {
+  const a = e.target.closest('a[data-lk-to]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || going) return;
+  e.preventDefault();
+  const app = a.dataset.lkTo, href = a.href;
+  going = true;
+  cachedApp(app).then((c) => c || reachable(href)).then((ok) => { going = false; if (ok) location.href = href; else offNotice(a, app); }, () => { going = false; location.href = href; });
 }
 
 // Appli courante, à fixer avant le premier rendu (React rend avant initLiens, appelé dans un effet).
@@ -173,13 +219,14 @@ export function initLiens({ app, slot = '#lk-retour-slot' }) {
   sheet.addEventListener('cancel', (e) => { e.preventDefault(); closeLinks(); });
   sheet.addEventListener('click', (e) => { if (e.target === sheet) closeLinks(); if (e.target.closest('a[href^="#"]')) closeLinks(); });
   sheet.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
-  sheet.addEventListener('close', () => { if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; });
+  sheet.addEventListener('close', () => { const slot = document.querySelector(SLOT); if (slot) slot.style.visibility = ''; if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; });
   initSwipe();
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lk], [data-lk-app]'); if (!b) return;
     e.stopPropagation();
     if (b.dataset.lk) openLink(b.dataset.lk, b.dataset.lkFrom || '', b.dataset.lkList || ''); else openList(b.dataset.lkApp, b.dataset.lkFrom || '');
   }, true);
+  document.addEventListener('click', offlineGuard);
   addEventListener('resize', slotH);
   noteRetour();
 }

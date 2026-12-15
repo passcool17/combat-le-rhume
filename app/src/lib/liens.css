@@ -78,3 +78,8 @@ dialog.lk-sheet.lk-drag { transition: none; } dialog.lk-sheet.lk-leaving { trans
 .lk-const-here svg { color: var(--lk-accent, currentColor); }
 .lk-node-b > svg { flex: none; color: var(--lk-accent, currentColor); }
 @media (prefers-reduced-motion: reduce) { dialog.lk-sheet, dialog.lk-sheet[open], .lk-retour, .lk-hl, .lk-chip { animation: none !important; transition: none !important; } }
+
+/* Hors ligne : appli cible jamais ouverte (avis dans le tiroir, pas de page d’erreur du navigateur). */
+.lk-off { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--lk-line, color-mix(in srgb, currentColor 22%, transparent)); background: color-mix(in srgb, currentColor 6%, transparent); font-size: .92rem; line-height: 1.45; }
+.lk-off[hidden] { display: none; }
+.lk-off svg { flex: none; margin-top: 2px; }

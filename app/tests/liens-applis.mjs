@@ -117,12 +117,15 @@ for (const [label, prefs, hash, expectCard, cardText] of [
       ok(txt.includes(cardText), tag + ' : contenu « ' + cardText + ' »');
       if (label === 'Enfant') ok(!txt.includes('600 mg'), tag + ' : aucune dose adulte en mode Enfant');
       ok(await page.locator('#lk-sheet .lk-retour-in .lk-retour-a').isVisible(), tag + ' : pastille retour dans la fiche');
+      ok(await page.evaluate(() => getComputedStyle(document.getElementById('lk-retour-slot')).visibility === 'hidden'), tag + ' : pastille de la barre cachée pendant la fiche');
+      ok(await page.locator('.lk-retour-a:visible').count() === 1, tag + ' : une seule pastille « Retour » visible');
       ok(await page.locator('#lk-sheet .lk-sec .lk-chip').count() >= 1, tag + ' : liens dans la fiche');
       await page.screenshot({ path: SHOTS + '/rhume-fiche-lecture-' + label.toLowerCase() + '-' + hash.split('/')[1].split('?')[0] + '.png' });
       // Le lien de la fiche marche (tiroir → détail du lien).
       await page.locator('#lk-sheet .lk-sec .lk-chip').first().click(); await page.waitForTimeout(400);
       ok(N(await page.locator('#lk-sheet .lk-go').textContent()).startsWith('Ouvrir dans'), tag + ' : détail du lien depuis la fiche');
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      ok(await page.locator('#lk-retour-slot .lk-retour-a').isVisible(), tag + ' : pastille de la barre revenue après fermeture');
     } else ok(await inView(page, '#symptome-fatigue'), tag + ' : symptôme visible (Mode Soutien)');
     // Navigation dans l’appli après le lien : rien d’enregistré ne change.
     for (const b of await page.locator('nav[aria-label="Sections"] button:visible').all()) { await b.click(); await page.waitForTimeout(150); }
@@ -167,6 +170,68 @@ for (const scheme of ['light', 'dark']) for (const app of ['placebo', 'fer', 'rh
   } catch (e) { ok(false, tag + ' exception ' + String(e.message).split('\n')[0]); }
   await ctx.close();
 }
+// Paysage 915x412 : chaque arrivée (cible et retour) visible sous la barre du haut, après la mise en page.
+for (const l of D.liens) for (const [h, t] of [['a', 'b'], ['b', 'a']]) {
+  const H = l[h], T = l[t], an = ancres(H)[0];
+  const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'fr-CA', serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  const tag = 'paysage ' + l.id + ' ' + H.app + ' -> ' + T.app;
+  try {
+    await page.goto(ROOT + P[T.app] + '#/' + T.cible + '?de=' + H.app + '&retour=' + encodeURIComponent(an)); await ready(page, T.app); await page.waitForTimeout(2200);
+    const tsel = targetSel(T.app, T.cible);
+    const pos = await page.evaluate((sl) => { const e = document.querySelector(sl); const r = e?.getBoundingClientRect(); return r ? Math.round(r.top) + '..' + Math.round(r.bottom) : 'absent'; }, tsel);
+    ok(await page.evaluate((sl) => { const e = document.querySelector(sl); if (!e) return false; const r = e.getBoundingClientRect(); let t = 0; for (const h of document.querySelectorAll('header, .bar')) { const cs = getComputedStyle(h); if ((cs.position === 'sticky' || cs.position === 'fixed') && h.getBoundingClientRect().top <= 1) t = Math.max(t, h.getBoundingClientRect().bottom); } return r.top >= t - 2 && r.top < innerHeight - 40; }, tsel), tag + ' : haut de la cible ' + tsel + ' visible sous la barre (' + pos + ' / 412)');
+    if (l.id === 'FC1' && T.app === 'rhume' || l.id === 'CP1' && T.app === 'rhume') await page.screenshot({ path: SHOTS + '/paysage-' + T.app + '-' + T.cible.replace(/\//g, '_') + '.png' });
+    await page.goto(ROOT + P[H.app] + '#/' + an + '?lk=retour'); await ready(page, H.app); await page.waitForTimeout(2200);
+    ok(await page.evaluate((a) => { const e = [...document.querySelectorAll('.lk-sec[data-lk-ancre]')].find((x) => x.dataset.lkAncre === a && x.getClientRects().length); if (!e) return false; const r = e.getBoundingClientRect(); const top = document.querySelector('header')?.getBoundingClientRect().bottom || 0; return r.top < innerHeight - 40 && r.bottom > top; }, an), tag + ' : retour sur la section de liens visible');
+    ok(errs.length === 0, tag + ' : aucune erreur ' + errs.join(' | '));
+  } catch (e) { ok(false, tag + ' exception ' + String(e.message).split('\n')[0]); }
+  await ctx.close();
+}
+
+// Hors ligne, appli cible JAMAIS ouverte : « Ouvrir dans … » reste dans le tiroir avec un avis (pas de page d’erreur du navigateur).
+for (const app of ['fer', 'placebo', 'rhume']) {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'fr-CA', serviceWorkers: 'allow' });
+  const prefs = JSON.stringify({ audience: 'adulte', favorites: [], theme: 'clair', stance: 'soutien', onboarded: true, installDismissed: true });
+  await ctx.addInitScript((v) => { if (location.pathname.includes('combat-le-rhume') && !localStorage.getItem('remedes-naturels-prefs-v1')) localStorage.setItem('remedes-naturels-prefs-v1', v); }, prefs);
+  const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  const tag = 'hors ligne, seule ' + app + ' ouverte';
+  try {
+    await page.goto(ROOT + P[app]); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(800); await page.reload(); await ready(page, app);
+    if (app === 'rhume') await page.waitForTimeout(2500);
+    await ctx.setOffline(true);
+    let shotDone = false;
+    for (const l of D.liens) for (const [h, t] of [['a', 'b'], ['b', 'a']]) {
+      if (l[h].app !== app) continue;
+      const H = l[h], T = l[t], an = ancres(H)[0], tg = tag + ' : ' + l.id + ' -> ' + T.app;
+      if (await page.evaluate(() => document.getElementById('lk-sheet')?.open)) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+      await page.goto(ROOT + P[app] + '#/' + an); await ready(page, app);
+      const chip = page.locator('.lk-chip[data-lk="' + l.id + '"][data-lk-from="' + an + '"]').first();
+      await chip.scrollIntoViewIfNeeded(); await chip.click(); await page.waitForTimeout(500);
+      const url0 = page.url();
+      await page.locator('#lk-sheet .lk-go').click(); await page.waitForTimeout(1200);
+      ok(page.url() === url0 && await page.locator('#lk-sheet').evaluate((d) => d.open), tg + ' : reste dans l’appli, tiroir ouvert');
+      const off = page.locator('#lk-sheet .lk-off');
+      ok(await off.isVisible() && N(await off.textContent()).includes('Hors ligne : ouvre ' + D.applis[T.app].court), tg + ' : avis hors ligne « ' + N(await off.textContent()).slice(0, 60) + ' »');
+      if (!shotDone) { await page.screenshot({ path: SHOTS + '/hors-ligne-jamais-ouverte-' + app + '.png' }); shotDone = true; }
+    }
+    // Pied de page : même garde (avis « Pas de connexion » dans le tiroir).
+    if (await page.evaluate(() => document.getElementById('lk-sheet')?.open)) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    await page.goto(ROOT + P[app] + (app === 'rhume' ? '' : '#/')); await ready(page, app);
+    const url1 = page.url(); const pied = page.locator('.lk-pied a').first(); await pied.scrollIntoViewIfNeeded(); await pied.click(); await page.waitForTimeout(1200);
+    ok(page.url() === url1 && N(await page.locator('#lk-sheet .lk-off').textContent().catch(() => '')).includes('Hors ligne'), tag + ' : pied de page → avis, pas de page d’erreur');
+    // De retour en ligne : le même bouton ouvre l’autre appli.
+    await ctx.setOffline(false); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    const l0 = D.liens.find((l) => l.a.app === app || l.b.app === app), H0 = l0.a.app === app ? l0.a : l0.b, T0 = l0.a.app === app ? l0.b : l0.a;
+    await page.goto(ROOT + P[app] + '#/' + ancres(H0)[0]); await ready(page, app);
+    const c0 = page.locator('.lk-chip[data-lk="' + l0.id + '"][data-lk-from="' + ancres(H0)[0] + '"]').first(); await c0.scrollIntoViewIfNeeded(); await c0.click(); await page.waitForTimeout(500);
+    await page.locator('#lk-sheet .lk-go').click(); await page.waitForURL((u) => u.pathname.includes(P[T0.app]), { timeout: 15000, waitUntil: 'domcontentloaded' }).catch(() => {});
+    ok(page.url().includes(P[T0.app]), tag + ' : en ligne, « Ouvrir dans » ouvre ' + T0.app);
+    ok(errs.length === 0, tag + ' : aucune erreur ' + errs.join(' | '));
+  } catch (e) { ok(false, tag + ' exception ' + String(e.message).split('\n')[0]); }
+  await ctx.close();
+}
+
 // Hors ligne : service workers actifs, 1re visite en ligne des 3 applis, puis chaque lien (deux sens) ouvert hors ligne, et le retour.
 {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'fr-CA', serviceWorkers: 'allow' });

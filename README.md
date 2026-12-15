@@ -4,7 +4,7 @@ Guide pratique pour le rhume et la grippe : protocole, plantes, préparations et
 
 En ligne : https://passcool17.github.io/combat-le-rhume/
 
-Version **4.2.0** (14 déc. 2026) : liens avec Effet placebo et Carence en fer, liens profonds par adresse, garde contre un fichier vide dans le service worker.
+Version **4.2.1** (14 déc. 2026) : correctifs QA des liens (hors ligne, appli jamais ouverte → avis dans le tiroir ; cible visible en paysage 915×412 ; une seule pastille « Retour » quand la fiche en lecture seule est ouverte). Version 4.2.0 (14 déc. 2026) : liens avec Effet placebo et Carence en fer, liens profonds par adresse, garde contre un fichier vide dans le service worker.
 
 Copie de l'appli Grok Build « Remèdes Naturels », renommée « Combat le rhume », publiée sur GitHub Pages
 et installable sur téléphone (PWA, fonctionne hors ligne). Les données (suivi, favoris, préférences)
@@ -27,7 +27,7 @@ Les 3 applis santé (Effet placebo, Carence en fer, Combat le rhume) se renvoien
 - Le lien ouvre l’élément exact de l’autre appli (`#/<vue>/<élément>?de=<appli>&retour=<élément>`). Une pastille **« ← Retour à … »** reste dans la barre du haut et ramène à la section de liens d’origine.
 - Pied de page commun « Les 3 applis santé » et, sur l’accueil, une petite constellation des 3 applis.
 - Aucun nouveau conseil médical : chaque lien dit seulement ce que disent déjà les applis et leurs sources. Aucune source Cochrane qui contredirait les applis.
-- Code : `app/src/lib/liens.js` et `app/src/lib/liens.css` (identiques dans les 3 dépôts). Test : `node app/tests/liens-applis.mjs [RACINE]` (les 3 applis servies côte à côte, par défaut http://127.0.0.1:38795/ ; ou https://passcool17.github.io/) : chaque lien dans les deux sens, pastille retour, tiroir, clair/sombre 412×915, mouvement réduit, hors ligne, console propre.
+- Code : `app/src/lib/liens.js` et `app/src/lib/liens.css` (identiques dans les 3 dépôts). Test : `node app/tests/liens-applis.mjs [RACINE]` (les 3 applis servies côte à côte, par défaut http://127.0.0.1:38795/ ; ou https://passcool17.github.io/) : chaque lien dans les deux sens, pastille retour, tiroir, clair/sombre 412×915, paysage 915×412, mouvement réduit, hors ligne (y compris appli cible jamais ouverte : avis dans le tiroir), console propre.
 - **En attente du test de Testeur QA.**
 - Liens profonds (nouveau en 4.2.0) : `#/accueil`, `#/symptomes/<id>`, `#/remedes/<id>`, `#/references/<id>`… (`app/src/lib/routes.js`). En **Mode Combat** (ou en mode Enfant pour une fiche adulte), un élément caché s’ouvre en **fiche de lecture seule** dans le tiroir : l’onglet et les réglages enregistrés (`remedes-naturels-prefs-v1`) ne changent pas.
 - Les données de `public/liens.json` sont incluses dans le paquet par un petit plugin de `vite.config.js` (`liensData`) : pas d’attente réseau avant le premier affichage.
