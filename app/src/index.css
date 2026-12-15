@@ -150,3 +150,9 @@ html{scroll-padding-top:calc(var(--clr-header,9rem) + .75rem)}
 .clr-refs-quote .clr-ref-cta{text-align:left;justify-content:flex-start}
 .clr-refs-home-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;border-radius:9999px;background:var(--color-primary);color:var(--color-primary-fg);font-weight:650;font-size:1rem}
 .clr-refs-home-btn:hover{filter:brightness(1.08)}
+
+/* Liens avec les autres applis santé (4.2.0) : couleurs du module commun src/lib/liens.css */
+:root{--lk-bg:var(--color-surface);--lk-fg:var(--color-ink);--lk-muted:var(--color-muted);--lk-line:var(--color-line);--lk-card:var(--color-surface-2);--lk-accent:var(--color-primary);--lk-accent-ink:var(--color-primary);--lk-accent-bg:var(--color-primary);--lk-on-accent:var(--color-primary-fg);--lk-etabli:#1d6b3a;--lk-plaus:#9a4d12;--lk-peda:#2d5a86}
+.dark{--lk-etabli:#8fd7a6;--lk-plaus:#e0a15a;--lk-peda:#9cc0ee}
+.lk-slot{padding:0 1rem .6rem}
+.lk-sheet .lk-title,.lk-const-h{font-family:var(--font-display)}

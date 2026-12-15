@@ -1,0 +1,257 @@
+{
+  "version": "1.0",
+  "date": "2026-12-14",
+  "note": "Liens entre Effet placebo, Carence en fer et Combat le rhume. Copie identique dans les 3 dépôts. Carte : /workspace/liens-sante/carte-liens.md.",
+  "pied": {
+    "titre": "Les 3 applis santé",
+    "texte": "Trois applis éducatives qui se répondent. Touche une appli pour voir ce qui les relie, avec la source de chaque lien."
+  },
+  "applis": {
+    "placebo": {
+      "nom": "Effet Placebo · Ce que dit la science",
+      "court": "Effet placebo",
+      "chemin": "/effet-placebo/",
+      "base": "https://passcool17.github.io/effet-placebo/",
+      "version": "1.2.0"
+    },
+    "fer": {
+      "nom": "Carence en fer",
+      "court": "Carence en fer",
+      "chemin": "/carence-en-fer/",
+      "base": "https://passcool17.github.io/carence-en-fer/",
+      "version": "1.3.0"
+    },
+    "rhume": {
+      "nom": "Combat le rhume",
+      "court": "Combat le rhume",
+      "chemin": "/combat-le-rhume/",
+      "base": "https://passcool17.github.io/combat-le-rhume/",
+      "version": "4.2.0"
+    }
+  },
+  "format_lien_profond": "#/<vue>/<element> ; retour : ajouter ?de=<appli>&retour=<element> au hash de destination",
+  "etiquettes": {
+    "fait_etabli": "Fait établi",
+    "association_plausible": "Association plausible",
+    "rapprochement_pedagogique": "Rapprochement pédagogique"
+  },
+  "liens": [
+    {
+      "id": "FP1",
+      "etiquette": "fait_etabli",
+      "a": {
+        "app": "fer",
+        "cible": "section/signes/fatigue",
+        "ancres": [
+          "section/signes/fatigue",
+          "section/signes"
+        ],
+        "court": "Signe 1 · Fatigue (essai fer contre placebo)"
+      },
+      "b": {
+        "app": "placebo",
+        "cible": "section/definition/essais",
+        "ancres": [
+          "section/definition",
+          "lexique/randomise",
+          "lexique/double-aveugle"
+        ],
+        "court": "Définition · le placebo dans les essais cliniques"
+      },
+      "raison": "L’essai cité par Carence en fer compare le fer à un placebo : le groupe placebo sert de point de comparaison, l’usage du placebo décrit par Effet placebo.",
+      "prudence": "Ne rien dire de plus sur l’efficacité du fer que ce que dit l’appli Carence en fer.",
+      "sources": [
+        {
+          "t": "Vaucher P. et al., CMAJ 2012;184(11):1247-54 (PMID 22777991)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22777991/"
+        },
+        {
+          "t": "Carence en fer, section « Les 7 signes du post », signe Fatigue",
+          "url": "https://passcool17.github.io/carence-en-fer/#/section/signes/fatigue"
+        }
+      ]
+    },
+    {
+      "id": "FP2",
+      "etiquette": "fait_etabli",
+      "a": {
+        "app": "fer",
+        "cible": "section/signes/fatigue",
+        "ancres": [
+          "section/signes/fatigue"
+        ],
+        "court": "Signe 1 · Fatigue : −28,8 % avec le placebo"
+      },
+      "b": {
+        "app": "placebo",
+        "cible": "section/definition/groupe-placebo",
+        "ancres": [
+          "section/definition",
+          "lexique/regression"
+        ],
+        "court": "« Pas toute amélioration d’un groupe placebo »"
+      },
+      "raison": "Dans le groupe placebo de l’essai Vaucher, la fatigue a baissé de 28,8 %. Effet placebo explique qu’une telle baisse peut venir de l’évolution naturelle ou de la régression vers la moyenne ; l’essai n’avait pas de groupe sans traitement.",
+      "prudence": "Lien de méthode : ne pas présenter les 28,8 % comme un effet placebo mesuré.",
+      "sources": [
+        {
+          "t": "Vaucher P. et al., CMAJ 2012;184(11):1247-54 (PMID 22777991)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22777991/"
+        },
+        {
+          "t": "Krogsbøll LT, Hróbjartsson A, Gøtzsche PC, BMC Med Res Methodol 2009;9:1 (PMID 19123933)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19123933/"
+        }
+      ]
+    },
+    {
+      "id": "CP1",
+      "etiquette": "fait_etabli",
+      "a": {
+        "app": "rhume",
+        "cible": "references/zinc",
+        "ancres": [
+          "references",
+          "references/zinc",
+          "references/miel",
+          "references/echinacee",
+          "references/vitamine-c",
+          "remedes/nac"
+        ],
+        "court": "Références · essais « contre placebo »"
+      },
+      "b": {
+        "app": "placebo",
+        "cible": "section/definition/essais",
+        "ancres": [
+          "section/definition",
+          "lexique/placebo",
+          "lexique/double-aveugle"
+        ],
+        "court": "Définition · le placebo dans les essais cliniques"
+      },
+      "raison": "La plupart des études citées par Combat le rhume sont des essais « contre placebo » : le remède est comparé à un placebo pour mesurer son effet propre, ce que définit Effet placebo.",
+      "prudence": "Lien de méthode seulement : il ne dit rien de plus sur l’effet des remèdes que ce que dit Combat le rhume.",
+      "sources": [
+        {
+          "t": "Hemilä H, Zinc lozenges and the common cold: a meta-analysis comparing zinc acetate and zinc gluconate, and the role of zinc dosage, JRSM Open 2017;8(5):2054270417694291 (PMID 28515951)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28515951/"
+        },
+        {
+          "t": "Cleveland Clinic, What’s the Placebo Effect? (2025) : source d’Effet placebo pour le placebo dans les essais",
+          "url": "https://health.clevelandclinic.org/placebo-effect"
+        },
+        {
+          "t": "Harvard Health Publishing, The power of the placebo effect (2024)",
+          "url": "https://www.health.harvard.edu/mental-health/the-power-of-the-placebo-effect"
+        }
+      ]
+    },
+    {
+      "id": "CP2",
+      "etiquette": "fait_etabli",
+      "a": {
+        "app": "rhume",
+        "cible": "references/zinc",
+        "ancres": [
+          "references",
+          "references/zinc",
+          "references/miel"
+        ],
+        "court": "Références · résultats du groupe placebo"
+      },
+      "b": {
+        "app": "placebo",
+        "cible": "section/definition/groupe-placebo",
+        "ancres": [
+          "section/definition",
+          "section/possible-ou-non"
+        ],
+        "court": "« Pas toute amélioration d’un groupe placebo »"
+      },
+      "raison": "Dans les essais sur le rhume, les personnes sous placebo guérissent aussi avec le temps, car le rhume guérit seul en général en une semaine environ. La part due au placebo lui-même ne se mesure qu’avec un groupe sans traitement.",
+      "prudence": "Un seul essai sur le rhume avec groupe sans pilule (Barrett 2011), différence globale non significative. Aucun conseil de traitement.",
+      "sources": [
+        {
+          "t": "Barrett B. et al., Placebo effects and the common cold: a randomized controlled trial, Ann Fam Med 2011;9:312-22 (PMID 21747102)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21747102/"
+        },
+        {
+          "t": "Krogsbøll LT et al., BMC Med Res Methodol 2009 (PMID 19123933)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/19123933/"
+        }
+      ]
+    },
+    {
+      "id": "FC1",
+      "etiquette": "rapprochement_pedagogique",
+      "a": {
+        "app": "fer",
+        "cible": "section/signes/fatigue",
+        "ancres": [
+          "section/signes/fatigue"
+        ],
+        "court": "Signe 1 · Fatigue : « sommeil, stress, infection… »"
+      },
+      "b": {
+        "app": "rhume",
+        "cible": "symptomes/fatigue",
+        "ancres": [
+          "symptomes/fatigue",
+          "accueil"
+        ],
+        "court": "Symptôme · Fatigue"
+      },
+      "raison": "Carence en fer dit elle-même qu’une infection peut causer de la fatigue ; Combat le rhume range la fatigue parmi les symptômes typiques du rhume et de la grippe. Une fatigue n’indique donc pas forcément un manque de fer.",
+      "prudence": "Rapprochement pédagogique seulement, pas un lien de cause. Aucun conseil nouveau.",
+      "sources": [
+        {
+          "t": "Carence en fer, section « Les 7 signes du post », signe Fatigue (sources NHLBI, StatPearls)",
+          "url": "https://passcool17.github.io/carence-en-fer/#/section/signes/fatigue"
+        },
+        {
+          "t": "NHS, Common cold (feeling tired and unwell)",
+          "url": "https://www.nhs.uk/conditions/common-cold/"
+        }
+      ]
+    }
+  ],
+  "ecartes": [
+    {
+      "lien": "Fer · ferritine et infection ↔ Rhume (infections)",
+      "raison": "Combat le rhume ne parle ni de ferritine ni de prise de sang."
+    },
+    {
+      "lien": "Fer · vitamine C et absorption du fer ↔ Rhume · vitamine C",
+      "raison": "Même nutriment, rôles sans rapport."
+    },
+    {
+      "lien": "Fer · aspirine et règles abondantes ↔ Rhume · fiche aspirine",
+      "raison": "Sujets différents ; risque d’être lu comme un conseil nouveau."
+    },
+    {
+      "lien": "Placebo · Nausées et fatigue ↔ Fer · fatigue",
+      "raison": "Fatigue après un cancer, pas liée au fer."
+    },
+    {
+      "lien": "Placebo · placebos ouverts ↔ Rhume · échinacée",
+      "raison": "Aucune des deux applis ne parle de l’essai concerné."
+    },
+    {
+      "lien": "Rhume · citation X listant le fer ↔ Fer",
+      "raison": "Citation d’un compte de clinique, pas un contenu de l’appli."
+    },
+    {
+      "lien": "Rhume · sommeil ↔ Fer · jambes sans repos",
+      "raison": "Simple mot commun."
+    },
+    {
+      "lien": "Placebo · nocebo ↔ Rhume · effets indésirables",
+      "raison": "Combat le rhume ne parle pas de nocebo."
+    },
+    {
+      "lien": "Précautions enfants et adolescents",
+      "raison": "Même public, pas un fait commun entre les sujets."
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { useNav } from "../lib/nav.js";
 import { ETUDES, NUANCES, REFERENCES, REF_GROUPS, SOURCES_OFFICIELLES } from "../data/references.js";
 import { Card, OnThisPage } from "../components/ui.jsx";
 import { cn } from "../lib/cn.js";
+import { LiensSection } from "../components/Liens.jsx";
 
 const BADGES = {
   direct: { label: `Appuie directement`, cls: `clr-ref-b-direct` },
@@ -61,6 +62,7 @@ export function References() {
           Publications publiques de médecins sur X, liées aux conseils de l’appli : {REFERENCES.length} publications et {ETUDES.length} études scientifiques, regroupées par remède. Elles ne remplacent pas un avis médical.
         </p>
       </div>
+      <LiensSection ancre="references" />
       <Card className="p-4" data-clr="ref-limites">
         <h2 className="text-lg">À savoir</h2>
         <ul className="mt-2 space-y-2 text-sm text-ink">
@@ -80,6 +82,7 @@ export function References() {
       {groupes.map((g) => (
         <section key={g.id} id={`ref-${g.id}`} data-ref-group={g.id} className="scroll-mt-40 space-y-3" aria-labelledby={`ref-${g.id}-t`}>
           <h2 id={`ref-${g.id}-t`} className="text-xl">{g.title}</h2>
+          <LiensSection ancre={`references/${g.id}`} />
           {itemsDe(g).length ? <ul className="space-y-3">
             {itemsDe(g).map((n) => {
               const r = byN[n];

@@ -11,7 +11,7 @@ function serve(dir){return new Promise(res=>{const s=http.createServer((q,r)=>{l
   if(u.endsWith('/'))f=path.join(f,'index.html');if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){f=path.join(dir,'404.html');r.writeHead(404,{'Content-Type':TYPES['.html']});return r.end(fs.readFileSync(f));}
   r.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream','Cache-Control':'max-age=600'});r.end(fs.readFileSync(f));});
   s.listen(0,'127.0.0.1',()=>res(s));});}
-function copySite(dst){for(const p of ['assets','icons','index.html','404.html','sw.js','manifest.webmanifest','favicon.svg','og.jpg','robots.txt','sitemap.xml'])fs.cpSync(path.join(ROOT,p),path.join(dst,p),{recursive:true});}
+function copySite(dst){for(const p of ['assets','icons','index.html','404.html','sw.js','liens.json','manifest.webmanifest','favicon.svg','og.jpg','robots.txt','sitemap.xml'])fs.cpSync(path.join(ROOT,p),path.join(dst,p),{recursive:true});}
 // Totaux attendus lus dans refs-meta.js (les mêmes que l’accueil).
 const META=fs.readFileSync(path.join(ROOT,'app/src/data/refs-meta.js'),'utf8');const num=k=>+META.match(new RegExp(k+' = (\\d+)'))[1];
 const INTLM=JSON.parse(META.match(/INTL_META = (\{.*?\});/)[1]);const NGROUPS=JSON.parse(META.match(/REF_GROUP_META = (\[.*?\]);/)[1]).length;

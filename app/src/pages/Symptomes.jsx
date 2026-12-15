@@ -1,11 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useJournal } from "../lib/stockage.js";
 import { SYMPTOMES, SYMPTOMES_PRINCIPAUX } from "../data/contenu.js";
 import { cn } from "../lib/cn.js";
+import { useNav } from "../lib/nav.js";
+import { LiensSection } from "../components/Liens.jsx";
 import { Button, Card } from "../components/ui.jsx";
 
 export function Symptomes({ onPrep, onPlants }) {
-  let [n, r] = useState([]),
+  // Lien profond #/symptomes/<id> : le symptôme demandé est affiché d’emblée (état en mémoire seulement).
+  const deep = useNav.getState().symptomId;
+  let [n, r] = useState(() => (deep && !SYMPTOMES_PRINCIPAUX.includes(deep) ? [deep] : [])),
     [i, a] = useState(false),
     saveToday = useJournal((e) => e.saveToday),
     s = useMemo(
@@ -19,6 +23,8 @@ export function Symptomes({ onPrep, onPlants }) {
       SYMPTOMES.find((t) => t.id === e),
     ).filter((e) => e != null),
     l = SYMPTOMES.filter((e) => !SYMPTOMES_PRINCIPAUX.includes(e.id));
+  // Le symptôme demandé n’est montré qu’une fois : une visite normale de l’onglet repart de zéro.
+  useEffect(() => { if (deep) useNav.setState({ symptomId: null }); }, [deep]);
   function u(e) {
     (a(false),
       r((t) => (t.includes(e) ? t.filter((t) => t !== e) : [...t, e])));
@@ -94,7 +100,7 @@ export function Symptomes({ onPrep, onPlants }) {
 
 export function SymptomeDetail({ symptom, onPrep, onPlants, title }) {
   return (
-    <Card className="border-l-4 border-l-primary">
+    <Card className="scroll-mt-44 border-l-4 border-l-primary" id={`symptome-${symptom.id}`}>
       <h2 className="text-xl text-primary">{title ?? symptom.title}</h2>
       <ul className="mt-3 space-y-3">
         {symptom.tips.map((e) => (
@@ -127,6 +133,7 @@ export function SymptomeDetail({ symptom, onPrep, onPlants, title }) {
           Voir les plantes pour la toux
         </button>
       ) : null}
+      <LiensSection ancre={`symptomes/${symptom.id}`} />
     </Card>
   );
 }

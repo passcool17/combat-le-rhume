@@ -8,6 +8,8 @@ import { Remedes } from "./pages/Remedes.jsx";
 import { Conseils } from "./pages/Conseils.jsx";
 import { UpdateToast } from "./components/UpdateToast.jsx";
 import { DisponibleHorsLigne, LienHorsLigne } from "./components/HorsLigne.jsx";
+import { LiensSection, Constellation, PiedApps } from "./components/Liens.jsx";
+import { startRoutes } from "./lib/routes.js";
 
 // Vues moins fréquentes : chargées à la demande (puis préchargées au repos, et toutes en cache hors ligne).
 const loaders = {
@@ -49,7 +51,11 @@ export function App() {
   const theme = usePrefs((e) => e.theme);
   const setTheme = usePrefs((e) => e.setTheme);
   const stance = usePrefs((e) => e.stance);
-  const { tab, setTab, filter, setFilter, recipeId, recipeKey, openRecipe, openRemedies, openReferences } = useNav();
+  const { tab, setTab, filter, setFilter, recipeId, recipeKey, openRecipe, openRemedies, openReferences, symptomKey } = useNav();
+  useEffect(() => {
+    // Liens avec les autres applis santé : tiroir, pastille « Retour à … », liens profonds #/… (4.2.0).
+    startRoutes();
+  }, []);
   useEffect(() => {
     document.documentElement.classList.toggle(`dark`, theme === `sombre`);
   }, [theme]);
@@ -135,6 +141,7 @@ export function App() {
             </div>
           </div>
         </div>
+        <div id="lk-retour-slot" className="lk-slot" />
         <nav className="mx-auto hidden max-w-5xl gap-1 px-4 pb-3 md:flex" aria-label="Sections">
           {sections.map((e) => (
             <NavButton item={e} active={tab === e.id} onSelect={setTab} key={e.id} />
@@ -147,7 +154,7 @@ export function App() {
         <LienHorsLigne />
         <Suspense fallback={<p className="py-10 text-center text-sm text-muted" role="status">Chargement…</p>}>
         {tab === `accueil` ? <Accueil /> : null}
-        {tab === `symptomes` && !combatHidden ? <Symptomes onPrep={openRecipe} onPlants={() => setTab(`plantes`)} /> : null}
+        {tab === `symptomes` && !combatHidden ? <Symptomes onPrep={openRecipe} onPlants={() => setTab(`plantes`)} key={symptomKey} /> : null}
         {tab === `remedes` || combatHidden ? <Remedes filter={filter} onFilter={setFilter} /> : null}
         {tab === `plantes` && !combatHidden ? <Plantes onPrep={openRecipe} /> : null}
         {tab === `recettes` && !combatHidden ? <Recettes openId={recipeId} key={recipeKey} /> : null}
@@ -161,6 +168,12 @@ export function App() {
         {tab === `suivi` ? <Suivi /> : null}
         {tab === `references` ? <References /> : null}
         </Suspense>
+        {tab === `accueil` ? (
+          <div className="mt-6 space-y-4" data-clr="liens-applis">
+            <LiensSection ancre="accueil" />
+            <Constellation from="accueil" />
+          </div>
+        ) : null}
         <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 text-center text-xs text-muted">
           <span>Guide éducatif. Ton suivi ne quitte pas cet appareil.</span>
           <DisponibleHorsLigne />
@@ -170,6 +183,9 @@ export function App() {
             </button>
           )}
         </p>
+        <div className="mt-2 flex justify-center text-left">
+          <PiedApps from={tab} />
+        </div>
       </main>
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md md:hidden"

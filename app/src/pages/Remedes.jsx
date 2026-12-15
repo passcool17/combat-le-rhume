@@ -14,6 +14,7 @@ import {
 import { Card, OnThisPage, Section } from "../components/ui.jsx";
 import { Search, Star } from "../components/icones.jsx";
 import { cn } from "../lib/cn.js";
+import { LiensSection } from "../components/Liens.jsx";
 import { useNav } from "../lib/nav.js";
 import { REF_FOR_REMEDE, REF_GROUP_META } from "../data/refs-meta.js";
 import { CombatModeSwitch, CombatPanel, CombatSubtitle, GesteExtra, SecuriteBox, ZincAvertissement } from "../combat/CombatPlus.jsx";
@@ -228,6 +229,7 @@ export function Remedes({ filter, onFilter }) {
                 </p>
               ) : null}
               {stance === `combat` ? <GesteExtra id={e.id} audience={audience} /> : null}
+              <LiensSection ancre={`remedes/${e.id}`} />
             </Section>
           ))}
         </div>
